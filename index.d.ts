@@ -107,7 +107,7 @@ export interface GstinApiOptions {
   baseUrl?: string;
   /** Per-attempt timeout in ms. Default 15000. */
   timeout?: number;
-  /** Retries for 429/502 only. Default 2. */
+  /** Retries for 429/502/503 only. Default 2. */
   retries?: number;
   /** Reject bad checksums before spending a credit. Default true. */
   validateChecksum?: boolean;

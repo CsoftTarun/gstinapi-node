@@ -90,6 +90,23 @@ test('retries a 502 then succeeds', async () => {
   } finally { restore(); }
 });
 
+test('retries a 503 then succeeds, and codes it PROVIDER_UNAVAILABLE when it persists', async () => {
+  const down = { status: 503, body: { error: 'provider down' } };
+  const flaky = mockFetch([down, { status: 200, body: { success: true } }]);
+  try {
+    const result = await new GstinApi({ apiKey: 'gak_x', retries: 2 }).lookup(VALID);
+    assert.equal(result.success, true);
+    assert.equal(flaky.calls.length, 2);
+  } finally { flaky.restore(); }
+
+  const dead = mockFetch([down]);
+  try {
+    await assert.rejects(() => new GstinApi({ apiKey: 'gak_x', retries: 1 }).lookup(VALID),
+      err => err.status === 503 && err.code === 'PROVIDER_UNAVAILABLE');
+    assert.equal(dead.calls.length, 2);
+  } finally { dead.restore(); }
+});
+
 test('does not retry a 402, and surfaces a usable code', async () => {
   const { calls, restore } = mockFetch([{ status: 402, body: { error: 'Insufficient credits.' } }]);
   try {

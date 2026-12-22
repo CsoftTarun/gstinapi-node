@@ -1,7 +1,7 @@
 'use strict';
 
 const BASE_URL = 'https://www.gstinapi.in';
-const USER_AGENT = 'gstinapi-node/1.1.0 (+https://www.gstinapi.in)';
+const USER_AGENT = 'gstinapi-node/1.1.1 (+https://www.gstinapi.in)';
 const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
 const CHECKSUM_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
@@ -54,6 +54,8 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 // lookup, charged, with the extra fields silently missing.
 const INCLUDE_VALUES = ['profile'];
 
+const RETRYABLE = new Set([429, 502, 503]);
+
 function includeQuery(include) {
   if (include === undefined || include === null) return '';
   if (!INCLUDE_VALUES.includes(include)) {
@@ -68,7 +70,7 @@ class GstinApi {
    * @param {string} options.apiKey       from https://www.gstinapi.in/api-keys
    * @param {string} [options.baseUrl]
    * @param {number} [options.timeout]    per-attempt timeout in ms (default 15000)
-   * @param {number} [options.retries]    retries for 429/502 only (default 2)
+   * @param {number} [options.retries]    retries for 429/502/503 only (default 2)
    * @param {boolean} [options.validateChecksum] reject bad checksums locally (default true)
    */
   constructor(options = {}) {
@@ -82,7 +84,7 @@ class GstinApi {
   }
 
   async _request(path) {
-    // Only 429 and 502 are worth repeating. A 402 will not become a 200 by
+    // Only 429, 502 and 503 are worth repeating. A 402 will not become a 200 by
     // asking again, and retrying a 404 just burns time.
     let attempt = 0;
     while (true) {
@@ -108,7 +110,7 @@ class GstinApi {
 
       if (res.ok) return body;
 
-      const retryable = res.status === 429 || res.status === 502;
+      const retryable = RETRYABLE.has(res.status);
       if (retryable && attempt < this.retries) {
         await sleep(2 ** attempt * 500);
         attempt++;
@@ -186,6 +188,7 @@ const ERROR_CODES = {
   404: 'NOT_FOUND',
   429: 'RATE_LIMITED',
   502: 'PROVIDER_UNAVAILABLE',
+  503: 'PROVIDER_UNAVAILABLE',
 };
 
 module.exports = { GstinApi, GstinError, isValidGstin, gstinChecksum, ERROR_CODES };

@@ -43,7 +43,7 @@ isValidGstin('22AAAAA0000A1Z5'); // false — pattern is fine, checksum is not
 
 The API itself only checks the pattern, so that second number would have cost you a request.
 
-**It retries the right failures.** A 429 or 502 is worth asking again with backoff. A 402 or 404 is not — repeating those only wastes time, so it doesn't.
+**It retries the right failures.** A 429, 502 or 503 is worth asking again with backoff. A 402 or 404 is not — repeating those only wastes time, so it doesn't.
 
 ## Errors
 
@@ -75,7 +75,7 @@ try {
 | `ACCOUNT_DEACTIVATED` | 403 | Account disabled. |
 | `NOT_FOUND` | 404 | GSTIN is not in the GST database. |
 | `RATE_LIMITED` | 429 | Over 60 requests/minute. Retried automatically. |
-| `PROVIDER_UNAVAILABLE` | 502 | Upstream GST network hiccup. Retried automatically. |
+| `PROVIDER_UNAVAILABLE` | 502, 503 | Upstream GST network hiccup. Retried automatically. |
 | `TIMEOUT` / `NETWORK` | — | Request never completed. |
 
 ## Taxpayer profile (`include: 'profile'`)
@@ -130,7 +130,7 @@ This does not consume a credit.
 new GstinApi({
   apiKey: process.env.GSTIN_API_KEY, // required
   timeout: 15000,                    // per attempt, ms
-  retries: 2,                        // 429/502 only
+  retries: 2,                        // 429/502/503 only
   validateChecksum: true,            // set false to match the API exactly
 });
 ```
