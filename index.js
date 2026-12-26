@@ -1,7 +1,7 @@
 'use strict';
 
 const BASE_URL = 'https://www.gstinapi.in';
-const USER_AGENT = 'gstinapi-node/1.1.1 (+https://www.gstinapi.in)';
+const USER_AGENT = 'gstinapi-node/1.1.2 (+https://www.gstinapi.in)';
 const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
 const CHECKSUM_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
