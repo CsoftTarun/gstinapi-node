@@ -1,7 +1,7 @@
 {
   "name": "gstinapi",
   "version": "1.1.1",
-  "description": "GSTIN verification for Node.js — look up any Indian GST number and get the legal name, status, taxpayer type and registered address.",
+  "description": "GSTIN verification for Node.js — look up any Indian GST number: legal name, status, taxpayer type, address. Client for gstinapi.in, whose API also covers PAN search, e-way bill, e-invoice, return filing and vendor monitoring.",
   "main": "index.js",
   "types": "index.d.ts",
   "type": "commonjs",
@@ -20,7 +20,11 @@
     "india",
     "tax",
     "compliance",
-    "einvoice"
+    "einvoice",
+    "eway-bill",
+    "pan-to-gstin",
+    "gstr-2b",
+    "vendor-monitoring"
   ],
   "homepage": "https://www.gstinapi.in",
   "repository": {
